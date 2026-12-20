@@ -6,9 +6,12 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://lqubczfbiaydufulolyj.supabase.co/functions/v1/railflow-api/api/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
 }
-

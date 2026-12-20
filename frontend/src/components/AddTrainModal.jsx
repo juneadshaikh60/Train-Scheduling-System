@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, AlertCircle, Train, Clock, Tag } from 'lucide-react';
+import { Plus, X, AlertCircle, Train, Clock, Tag, Save } from 'lucide-react';
 
-export default function AddTrainModal({ isOpen, onClose, onAddTrain, theme }) {
+export default function AddTrainModal({
+  isOpen,
+  onClose,
+  onAddTrain,
+  onEditTrain,
+  editingTrain = null,
+  theme
+}) {
+  const isEditMode = Boolean(editingTrain);
   const [formData, setFormData] = useState({
     trainNumber: '',
     trainName: '',
@@ -12,6 +20,28 @@ export default function AddTrainModal({ isOpen, onClose, onAddTrain, theme }) {
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setError('');
+    if (editingTrain) {
+      setFormData({
+        trainNumber: String(editingTrain.trainNumber),
+        trainName: editingTrain.trainName || '',
+        arrivalTime: editingTrain.arrivalTime || '',
+        departureTime: editingTrain.departureTime || '',
+        priority: String(editingTrain.priority || 2)
+      });
+    } else {
+      setFormData({
+        trainNumber: '',
+        trainName: '',
+        arrivalTime: '',
+        departureTime: '',
+        priority: '2'
+      });
+    }
+  }, [isOpen, editingTrain]);
 
   if (!isOpen) return null;
 
@@ -44,13 +74,23 @@ export default function AddTrainModal({ isOpen, onClose, onAddTrain, theme }) {
     }
 
     setSubmitting(true);
-    const success = await onAddTrain({
-      trainNumber: tNum,
-      trainName: formData.trainName.trim(),
-      arrivalTime: formData.arrivalTime,
-      departureTime: formData.departureTime,
-      priority: parseInt(formData.priority, 10)
-    });
+    let success = false;
+    if (isEditMode && onEditTrain) {
+      success = await onEditTrain(editingTrain.trainNumber, {
+        trainName: formData.trainName.trim(),
+        arrivalTime: formData.arrivalTime,
+        departureTime: formData.departureTime,
+        priority: parseInt(formData.priority, 10)
+      });
+    } else {
+      success = await onAddTrain({
+        trainNumber: tNum,
+        trainName: formData.trainName.trim(),
+        arrivalTime: formData.arrivalTime,
+        departureTime: formData.departureTime,
+        priority: parseInt(formData.priority, 10)
+      });
+    }
     setSubmitting(false);
 
     if (success) {
@@ -92,10 +132,12 @@ export default function AddTrainModal({ isOpen, onClose, onAddTrain, theme }) {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-[#111827] dark:text-[#F0F4F8] tracking-tight">
-                  Schedule New Train Service
+                  {isEditMode ? `Edit Train #${editingTrain.trainNumber}` : 'Schedule New Train Service'}
                 </h3>
                 <p className="text-xs text-[#525C6B] dark:text-[#8B949E]">
-                  Register train into SQLite database and dispatch pool
+                  {isEditMode
+                    ? 'Update train schedule, name, or priority class'
+                    : 'Register train into database and dispatch pool'}
                 </p>
               </div>
             </div>
@@ -131,7 +173,8 @@ export default function AddTrainModal({ isOpen, onClose, onAddTrain, theme }) {
                   value={formData.trainNumber}
                   onChange={handleChange}
                   placeholder="e.g. 12002"
-                  className="w-full bg-[#F6F7F9] dark:bg-[#0E1116] border border-[#E2E6EC] dark:border-[#262E3A] focus:border-[#0F766E] dark:focus:border-[#0EA5E9] focus:ring-1 focus:ring-[#0F766E] dark:focus:ring-[#0EA5E9] rounded-lg px-3.5 py-2 text-xs font-mono tabular-nums text-[#111827] dark:text-[#F0F4F8] placeholder-gray-400 transition-all outline-none"
+                  disabled={isEditMode}
+                  className="w-full bg-[#F6F7F9] dark:bg-[#0E1116] border border-[#E2E6EC] dark:border-[#262E3A] focus:border-[#0F766E] dark:focus:border-[#0EA5E9] focus:ring-1 focus:ring-[#0F766E] dark:focus:ring-[#0EA5E9] rounded-lg px-3.5 py-2 text-xs font-mono tabular-nums text-[#111827] dark:text-[#F0F4F8] placeholder-gray-400 transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                   required
                 />
               </div>
@@ -214,8 +257,17 @@ export default function AddTrainModal({ isOpen, onClose, onAddTrain, theme }) {
                 disabled={submitting}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#0EA5E9] dark:hover:bg-[#0284C7] text-white text-xs font-bold transition-all shadow-sm disabled:opacity-50"
               >
-                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{submitting ? 'Registering...' : 'Add Train Service'}</span>
+                {isEditMode ? (
+                  <>
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{submitting ? 'Saving...' : 'Save Changes'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>{submitting ? 'Registering...' : 'Add Train Service'}</span>
+                  </>
+                )}
               </button>
             </div>
           </form>

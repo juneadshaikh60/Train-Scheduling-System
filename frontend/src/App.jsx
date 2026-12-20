@@ -13,7 +13,10 @@ import WaitingQueueView from './views/WaitingQueueView';
 import TimetableBoard from './views/TimetableBoard';
 import StatsView from './views/StatsView';
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/+$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? '' : 'http://localhost:8080')
+).replace(/\/+$/, '');
 
 export default function App() {
   // Theme State ("dark" or "light") with localStorage persistence
@@ -61,6 +64,7 @@ export default function App() {
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingTrain, setEditingTrain] = useState(null);
   const [delayModalTrain, setDelayModalTrain] = useState(null);
 
   // Toast Notification State
@@ -182,6 +186,52 @@ export default function App() {
       }
 
       addToast('Train Registered', `Train #${data.trainNumber} (${data.trainName}) successfully added.`, 'success');
+      await refreshAll();
+      return true;
+    } catch (err) {
+      addToast('Network Error', err.message, 'error');
+      return false;
+    }
+  };
+
+  // 1b. Edit Train Operation
+  const handleEditTrain = async (trainNumber, updatedFields) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/trains/${trainNumber}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedFields)
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        addToast('Update Failed', data.error || 'Could not update train details', 'error');
+        return false;
+      }
+
+      addToast('Train Updated', `Train #${trainNumber} (${data.train?.trainName || updatedFields.trainName}) updated.`, 'success');
+      await refreshAll();
+      return true;
+    } catch (err) {
+      addToast('Network Error', err.message, 'error');
+      return false;
+    }
+  };
+
+  // 1c. Delete Train Operation
+  const handleDeleteTrain = async (trainNumber) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/trains/${trainNumber}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        addToast('Delete Failed', data.error || 'Could not remove train', 'error');
+        return false;
+      }
+
+      addToast('Train Removed', `Train #${trainNumber} deleted from schedule.`, 'info');
       await refreshAll();
       return true;
     } catch (err) {
@@ -381,7 +431,15 @@ export default function App() {
               <DashboardView
                 key="dashboard"
                 trains={trains}
-                onOpenAddModal={() => setIsAddModalOpen(true)}
+                onOpenAddModal={() => {
+                  setEditingTrain(null);
+                  setIsAddModalOpen(true);
+                }}
+                onOpenEditModal={(t) => {
+                  setEditingTrain(t);
+                  setIsAddModalOpen(true);
+                }}
+                onDeleteTrain={handleDeleteTrain}
                 onOpenDelayModal={(t) => setDelayModalTrain(t)}
                 onRescheduleTrain={handleRescheduleTrain}
                 onNavigateToView={setActiveView}
@@ -449,8 +507,13 @@ export default function App() {
       {/* Modals & Overlays */}
       <AddTrainModal
         isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          setEditingTrain(null);
+        }}
         onAddTrain={handleAddTrain}
+        onEditTrain={handleEditTrain}
+        editingTrain={editingTrain}
         theme={theme}
       />
 

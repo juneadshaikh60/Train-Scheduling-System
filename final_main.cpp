@@ -363,6 +363,110 @@ bool delayTrainService(vector<Train>& trains, int trainNumber, int delayMinutes,
     return true;
 }
 
+bool editTrainService(
+    vector<Train>& trains,
+    int trainNumber,
+    const string& trainName,
+    const string& arrivalTime,
+    const string& departureTime,
+    int priority,
+    sqlite3* db,
+    string& errorMsg)
+{
+    int index = findTrainIndex(trains, trainNumber);
+    if (index == -1)
+    {
+        errorMsg = "Train not found.";
+        return false;
+    }
+
+    if (trainName.empty())
+    {
+        errorMsg = "Train name cannot be empty.";
+        return false;
+    }
+
+    int arrMin = 0;
+    int depMin = 0;
+    if (!convertToMinutes(arrivalTime, arrMin))
+    {
+        errorMsg = "Invalid arrival time format. Use HH:MM in 24-hour format.";
+        return false;
+    }
+    if (!convertToMinutes(departureTime, depMin))
+    {
+        errorMsg = "Invalid departure time format. Use HH:MM in 24-hour format.";
+        return false;
+    }
+    if (depMin <= arrMin)
+    {
+        errorMsg = "Departure time must be strictly after arrival time.";
+        return false;
+    }
+    if (priority < 1 || priority > 3)
+    {
+        errorMsg = "Priority must be 1 (High), 2 (Medium), or 3 (Normal).";
+        return false;
+    }
+
+    Train& t = trains[index];
+    t.trainName = trainName;
+    t.arrivalTime = arrivalTime;
+    t.departureTime = departureTime;
+    t.arrivalMinutes = arrMin;
+    t.departureMinutes = depMin;
+    t.priority = priority;
+
+    if (db)
+    {
+        const char* sql =
+            "UPDATE trains SET trainName = ?, arrivalTime = ?, departureTime = ?, "
+            "arrivalMinutes = ?, departureMinutes = ?, priority = ? "
+            "WHERE trainNumber = ?;";
+
+        sqlite3_stmt* stmt = nullptr;
+        if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) == SQLITE_OK)
+        {
+            sqlite3_bind_text(stmt, 1, t.trainName.c_str(), -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(stmt, 2, t.arrivalTime.c_str(), -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(stmt, 3, t.departureTime.c_str(), -1, SQLITE_TRANSIENT);
+            sqlite3_bind_int(stmt, 4, t.arrivalMinutes);
+            sqlite3_bind_int(stmt, 5, t.departureMinutes);
+            sqlite3_bind_int(stmt, 6, t.priority);
+            sqlite3_bind_int(stmt, 7, t.trainNumber);
+            sqlite3_step(stmt);
+            sqlite3_finalize(stmt);
+        }
+    }
+
+    return true;
+}
+
+bool deleteTrainService(vector<Train>& trains, int trainNumber, sqlite3* db, string& errorMsg)
+{
+    int index = findTrainIndex(trains, trainNumber);
+    if (index == -1)
+    {
+        errorMsg = "Train not found.";
+        return false;
+    }
+
+    if (db)
+    {
+        const char* sql = "DELETE FROM trains WHERE trainNumber = ?;";
+        sqlite3_stmt* stmt = nullptr;
+        if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) == SQLITE_OK)
+        {
+            sqlite3_bind_int(stmt, 1, trainNumber);
+            sqlite3_step(stmt);
+            sqlite3_finalize(stmt);
+        }
+    }
+
+    trains.erase(trains.begin() + index);
+    return true;
+}
+
 // =====================================================
 // PLATFORM CONFLICT & SCHEDULING ALGORITHM
 // =====================================================
@@ -747,6 +851,11 @@ int main()
         return crow::response(204);
     });
 
+    CROW_ROUTE(app, "/api/trains/<int>")
+    .methods("OPTIONS"_method)([](const crow::request&, int) {
+        return crow::response(204);
+    });
+
     CROW_ROUTE(app, "/api/trains/<int>/delay")
     .methods("OPTIONS"_method)([](const crow::request&, int) {
         return crow::response(204);
@@ -876,6 +985,11 @@ int main()
     });
 
     // 4. PUT /api/trains/<int>/delay - Delay a train by ID
+    CROW_ROUTE(app, "/api/trains/<int>")
+    .methods("OPTIONS"_method)([](const crow::request&, int) {
+        return crow::response(204);
+    });
+
     CROW_ROUTE(app, "/api/trains/<int>/delay")
     .methods("PUT"_method)([&trains, db](const crow::request& req, int trainNumber) {
         auto body = crow::json::load(req.body);
@@ -911,6 +1025,61 @@ int main()
         return crow::response(200, res);
     });
 
+    // 5b. PUT /api/trains/<int> - Edit train details
+    CROW_ROUTE(app, "/api/trains/<int>")
+    .methods("PUT"_method)([&trains, db](const crow::request& req, int trainNumber) {
+        auto body = crow::json::load(req.body);
+        if (!body)
+        {
+            crow::json::wvalue err;
+            err["error"] = "Invalid JSON body format";
+            return crow::response(400, err);
+        }
+
+        int idx = findTrainIndex(trains, trainNumber);
+        if (idx == -1)
+        {
+            crow::json::wvalue err;
+            err["error"] = "Train not found.";
+            return crow::response(404, err);
+        }
+
+        string trainName = body.has("trainName") ? string(body["trainName"].s()) : trains[idx].trainName;
+        string arrivalTime = body.has("arrivalTime") ? string(body["arrivalTime"].s()) : trains[idx].arrivalTime;
+        string departureTime = body.has("departureTime") ? string(body["departureTime"].s()) : trains[idx].departureTime;
+        int priority = body.has("priority") ? (int)body["priority"].i() : trains[idx].priority;
+
+        string errorMsg;
+        if (!editTrainService(trains, trainNumber, trainName, arrivalTime, departureTime, priority, db, errorMsg))
+        {
+            crow::json::wvalue err;
+            err["error"] = errorMsg;
+            return crow::response(400, err);
+        }
+
+        crow::json::wvalue res;
+        res["success"] = true;
+        res["train"] = trainToJson(trains[idx]);
+        return crow::response(200, res);
+    });
+
+    // 5c. DELETE /api/trains/<int> - Delete a train
+    CROW_ROUTE(app, "/api/trains/<int>")
+    .methods("DELETE"_method)([&trains, db](const crow::request&, int trainNumber) {
+        string errorMsg;
+        if (!deleteTrainService(trains, trainNumber, db, errorMsg))
+        {
+            crow::json::wvalue err;
+            err["error"] = errorMsg;
+            return crow::response(404, err);
+        }
+
+        crow::json::wvalue res;
+        res["success"] = true;
+        res["trainNumber"] = trainNumber;
+        return crow::response(200, res);
+    });
+
     // 5. PUT /api/trains/<int>/reschedule - Reschedule a train using current platforms
     CROW_ROUTE(app, "/api/trains/<int>/reschedule")
     .methods("PUT"_method)([&trains, db](const crow::request&, int trainNumber) {
@@ -939,6 +1108,61 @@ int main()
         {
             res["train"] = trainToJson(trains[idx]);
         }
+        return crow::response(200, res);
+    });
+
+    // 5b. PUT /api/trains/<int> - Edit train details
+    CROW_ROUTE(app, "/api/trains/<int>")
+    .methods("PUT"_method)([&trains, db](const crow::request& req, int trainNumber) {
+        auto body = crow::json::load(req.body);
+        if (!body)
+        {
+            crow::json::wvalue err;
+            err["error"] = "Invalid JSON body format";
+            return crow::response(400, err);
+        }
+
+        int idx = findTrainIndex(trains, trainNumber);
+        if (idx == -1)
+        {
+            crow::json::wvalue err;
+            err["error"] = "Train not found.";
+            return crow::response(404, err);
+        }
+
+        string trainName = body.has("trainName") ? string(body["trainName"].s()) : trains[idx].trainName;
+        string arrivalTime = body.has("arrivalTime") ? string(body["arrivalTime"].s()) : trains[idx].arrivalTime;
+        string departureTime = body.has("departureTime") ? string(body["departureTime"].s()) : trains[idx].departureTime;
+        int priority = body.has("priority") ? (int)body["priority"].i() : trains[idx].priority;
+
+        string errorMsg;
+        if (!editTrainService(trains, trainNumber, trainName, arrivalTime, departureTime, priority, db, errorMsg))
+        {
+            crow::json::wvalue err;
+            err["error"] = errorMsg;
+            return crow::response(400, err);
+        }
+
+        crow::json::wvalue res;
+        res["success"] = true;
+        res["train"] = trainToJson(trains[idx]);
+        return crow::response(200, res);
+    });
+
+    // 5c. DELETE /api/trains/<int> - Delete a train
+    CROW_ROUTE(app, "/api/trains/<int>")
+    .methods("DELETE"_method)([&trains, db](const crow::request&, int trainNumber) {
+        string errorMsg;
+        if (!deleteTrainService(trains, trainNumber, db, errorMsg))
+        {
+            crow::json::wvalue err;
+            err["error"] = errorMsg;
+            return crow::response(404, err);
+        }
+
+        crow::json::wvalue res;
+        res["success"] = true;
+        res["trainNumber"] = trainNumber;
         return crow::response(200, res);
     });
 

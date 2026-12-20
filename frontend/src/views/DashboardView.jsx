@@ -10,12 +10,16 @@ import {
   ArrowRight,
   ShieldAlert,
   CheckCircle2,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Pencil,
+  Trash2
 } from 'lucide-react';
 
 export default function DashboardView({
   trains,
   onOpenAddModal,
+  onOpenEditModal,
+  onDeleteTrain,
   onOpenDelayModal,
   onRescheduleTrain,
   onNavigateToView,
@@ -256,23 +260,43 @@ export default function DashboardView({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     {getPriorityBadge(train.priority)}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <button
                         onClick={() => onOpenDelayModal(train)}
-                        className="px-3 py-1.5 rounded-lg bg-[#F6F7F9] active:bg-[#ECEEF2] dark:bg-[#0E1116] dark:active:bg-[#1F2633] text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800/60 font-semibold text-xs flex items-center gap-1"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#F6F7F9] active:bg-[#ECEEF2] dark:bg-[#0E1116] dark:active:bg-[#1F2633] text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800/60 font-semibold text-xs flex items-center gap-1"
                       >
                         <Clock className="w-3.5 h-3.5" />
                         <span>Delay</span>
                       </button>
                       <button
                         onClick={() => onRescheduleTrain(train.trainNumber)}
-                        className="px-3 py-1.5 rounded-lg bg-[#F6F7F9] active:bg-[#ECEEF2] dark:bg-[#0E1116] dark:active:bg-[#1F2633] text-[#111827] dark:text-[#F0F4F8] border border-[#E2E6EC] dark:border-[#262E3A] font-semibold text-xs flex items-center gap-1"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#F6F7F9] active:bg-[#ECEEF2] dark:bg-[#0E1116] dark:active:bg-[#1F2633] text-[#111827] dark:text-[#F0F4F8] border border-[#E2E6EC] dark:border-[#262E3A] font-semibold text-xs flex items-center gap-1"
                       >
                         <RotateCw className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#14B8A6]" />
                         <span>Reallocate</span>
                       </button>
+                      {onOpenEditModal && (
+                        <button
+                          onClick={() => onOpenEditModal(train)}
+                          className="p-1.5 rounded-lg bg-[#F6F7F9] active:bg-[#ECEEF2] dark:bg-[#0E1116] dark:active:bg-[#1F2633] text-[#525C6B] dark:text-[#8B949E] border border-[#E2E6EC] dark:border-[#262E3A]"
+                          title="Edit train"
+                          aria-label={`Edit train ${train.trainNumber}`}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      {onDeleteTrain && (
+                        <button
+                          onClick={() => onDeleteTrain(train.trainNumber)}
+                          className="p-1.5 rounded-lg bg-[#F6F7F9] active:bg-[#ECEEF2] dark:bg-[#0E1116] dark:active:bg-[#1F2633] text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60"
+                          title="Delete train"
+                          aria-label={`Delete train ${train.trainNumber}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -387,6 +411,30 @@ export default function DashboardView({
                               <RotateCw className="w-3 h-3 text-[#0F766E] dark:text-[#14B8A6]" />
                               <span>Reallocate</span>
                             </button>
+
+                            {/* Edit Button */}
+                            {onOpenEditModal && (
+                              <button
+                                onClick={() => onOpenEditModal(train)}
+                                className="p-1.5 rounded-md bg-[#F6F7F9] hover:bg-[#ECEEF2] dark:bg-[#0E1116] dark:hover:bg-[#1F2633] text-[#525C6B] hover:text-[#111827] dark:text-[#8B949E] dark:hover:text-[#F0F4F8] border border-[#E2E6EC] dark:border-[#262E3A] transition-all"
+                                title="Edit train details"
+                                aria-label={`Edit train ${train.trainNumber}`}
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+
+                            {/* Delete Button */}
+                            {onDeleteTrain && (
+                              <button
+                                onClick={() => onDeleteTrain(train.trainNumber)}
+                                className="p-1.5 rounded-md bg-[#F6F7F9] hover:bg-rose-50 dark:bg-[#0E1116] dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 transition-all"
+                                title="Delete train"
+                                aria-label={`Delete train ${train.trainNumber}`}
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
