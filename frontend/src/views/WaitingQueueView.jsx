@@ -72,17 +72,17 @@ export default function WaitingQueueView({
         </div>
 
         {/* Quick Action to Scheduler */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => onRunSchedule(numberOfPlatforms)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#ECEEF2] dark:bg-[#0E1116] dark:hover:bg-[#1F2633] text-[#111827] dark:text-[#F0F4F8] text-xs font-semibold border border-[#E2E6EC] dark:border-[#262E3A] transition-all shadow-xs"
+            className="flex-1 sm:flex-initial justify-center flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#ECEEF2] dark:bg-[#0E1116] dark:hover:bg-[#1F2633] text-[#111827] dark:text-[#F0F4F8] text-xs font-semibold border border-[#E2E6EC] dark:border-[#262E3A] transition-all shadow-xs"
           >
             <Zap className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#14B8A6]" />
             <span>Re-Run Dispatcher</span>
           </button>
           <button
             onClick={onNavigateToScheduler}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#0EA5E9] dark:hover:bg-[#0284C7] text-white text-xs font-bold shadow-xs transition-all"
+            className="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#0EA5E9] dark:hover:bg-[#0284C7] text-white text-xs font-bold shadow-xs transition-all"
           >
             <Layers className="w-3.5 h-3.5" />
             <span>Adjust Tracks</span>

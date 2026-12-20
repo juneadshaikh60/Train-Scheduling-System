@@ -30,7 +30,7 @@ export default function ToastContainer({ toasts, removeToast, theme }) {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    <div className="fixed bottom-20 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none">
       <AnimatePresence>
         {toasts.map((toast) => (
           <motion.div

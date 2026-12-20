@@ -78,7 +78,7 @@ export default function StatsView({ stats, trains, numberOfPlatforms, theme }) {
       className="space-y-6"
     >
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
         {/* Total Trains */}
         <div className="p-4 rounded-xl bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3A] shadow-sm transition-colors">
           <p className="text-[11px] font-semibold text-[#525C6B] dark:text-[#8B949E] uppercase tracking-wider">
@@ -132,7 +132,7 @@ export default function StatsView({ stats, trains, numberOfPlatforms, theme }) {
         </div>
 
         {/* Delayed Trains */}
-        <div className="p-4 rounded-xl bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3A] shadow-sm transition-colors">
+        <div className="col-span-2 sm:col-span-1 p-4 rounded-xl bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3A] shadow-sm transition-colors">
           <p className="text-[11px] font-semibold text-[#525C6B] dark:text-[#8B949E] uppercase tracking-wider">
             Delayed Fleet
           </p>
@@ -163,7 +163,7 @@ export default function StatsView({ stats, trains, numberOfPlatforms, theme }) {
             </div>
           </div>
 
-          <div className="h-72 w-full pt-2">
+          <div className="h-64 sm:h-72 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={barData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <XAxis
@@ -208,7 +208,7 @@ export default function StatsView({ stats, trains, numberOfPlatforms, theme }) {
             </div>
           </div>
 
-          <div className="h-72 w-full flex items-center justify-center">
+          <div className="h-64 sm:h-72 w-full flex items-center justify-center">
             {pieData.length === 0 ? (
               <p className="text-xs text-[#8B949E] italic">No train data available.</p>
             ) : (

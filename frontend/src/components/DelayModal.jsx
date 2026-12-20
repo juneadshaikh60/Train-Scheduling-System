@@ -50,7 +50,7 @@ export default function DelayModal({ isOpen, onClose, train, onDelayTrain, theme
           initial={{ opacity: 0, scale: 0.96, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 15 }}
-          className="relative bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3A] rounded-xl w-full max-w-md p-6 shadow-2xl z-10 transition-colors"
+          className="relative bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3A] rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl z-10 transition-colors"
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-[#E2E6EC] dark:border-[#262E3A]">

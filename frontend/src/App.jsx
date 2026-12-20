@@ -42,6 +42,7 @@ export default function App() {
   // Navigation State
   const [activeView, setActiveView] = useState('dashboard');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Global Railway Data State
   const [trains, setTrains] = useState([]);
@@ -338,21 +339,26 @@ export default function App() {
   const waitingCount = trains.filter((t) => t.platform === 0).length;
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0E1116] text-[#111827] dark:text-[#F0F4F8] flex overflow-hidden transition-colors duration-200">
-      {/* Persistent Collapsible Sidebar */}
+    <div className="min-h-[100dvh] bg-[#F6F7F9] dark:bg-[#0E1116] text-[#111827] dark:text-[#F0F4F8] flex md:overflow-hidden transition-colors duration-200">
+      {/* Persistent Collapsible Sidebar + Mobile Drawer & Bottom Bar */}
       <Sidebar
         activeView={activeView}
         setActiveView={setActiveView}
         isCollapsed={isSidebarCollapsed}
         setIsCollapsed={setIsSidebarCollapsed}
+        isMobileOpen={isMobileMenuOpen}
+        setIsMobileOpen={setIsMobileMenuOpen}
         waitingCount={waitingCount}
         conflictsCount={conflicts.length}
         theme={theme}
         toggleTheme={toggleTheme}
+        onSyncDb={handleSyncDb}
+        onExportDb={handleExportDb}
+        isSyncing={isSyncing}
       />
 
       {/* Main App Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
+      <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] md:h-screen md:overflow-y-auto">
         {/* Top Status Bar */}
         <TopNavbar
           currentTime={currentTime}
@@ -361,6 +367,7 @@ export default function App() {
           onSyncDb={handleSyncDb}
           onExportDb={handleExportDb}
           onOpenAddModal={() => setIsAddModalOpen(true)}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           isSyncing={isSyncing}
           activeView={activeView}
           theme={theme}
@@ -368,7 +375,7 @@ export default function App() {
         />
 
         {/* Dynamic View Router */}
-        <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto pb-16">
+        <main className="flex-1 p-3 sm:p-4 md:p-6 max-w-7xl w-full mx-auto pb-24 md:pb-16">
           <AnimatePresence mode="wait">
             {activeView === 'dashboard' && (
               <DashboardView

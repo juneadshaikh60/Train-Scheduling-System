@@ -176,7 +176,7 @@ export default function SchedulerView({
                   key={idx}
                   className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 space-y-2"
                 >
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                     <span className="font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                       Platform Track {c.platform} Overlap
@@ -221,11 +221,11 @@ export default function SchedulerView({
             <label className="block text-xs font-semibold text-[#525C6B] dark:text-[#8B949E]">
               Select Service:
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <select
                 value={selectedTrainToReschedule}
                 onChange={(e) => setSelectedTrainToReschedule(e.target.value)}
-                className="flex-1 bg-[#F6F7F9] dark:bg-[#0E1116] border border-[#E2E6EC] dark:border-[#262E3A] focus:border-[#0F766E] dark:focus:border-[#0EA5E9] rounded-lg px-3 py-1.5 text-xs text-[#111827] dark:text-[#F0F4F8] outline-none cursor-pointer"
+                className="w-full min-w-0 flex-1 bg-[#F6F7F9] dark:bg-[#0E1116] border border-[#E2E6EC] dark:border-[#262E3A] focus:border-[#0F766E] dark:focus:border-[#0EA5E9] rounded-lg px-3 py-2 sm:py-1.5 text-xs text-[#111827] dark:text-[#F0F4F8] outline-none cursor-pointer"
               >
                 <option value="">-- Choose a service --</option>
                 {trains.map((t) => (
@@ -237,7 +237,7 @@ export default function SchedulerView({
               <button
                 onClick={handleManualReschedule}
                 disabled={!selectedTrainToReschedule || isRescheduling}
-                className="px-3.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#0EA5E9] dark:hover:bg-[#0284C7] text-white text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5 shrink-0"
+                className="w-full sm:w-auto justify-center px-3.5 py-2 sm:py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#0EA5E9] dark:hover:bg-[#0284C7] text-white text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5 shrink-0"
               >
                 <RotateCw className={`w-3.5 h-3.5 ${isRescheduling ? 'animate-spin' : ''}`} />
                 <span>Reallocate</span>
@@ -252,7 +252,7 @@ export default function SchedulerView({
 
       {/* Platform Status Grid (1 to N) */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div className="flex items-center gap-2">
             <CalendarClock className="w-4 h-4 text-[#0F766E] dark:text-[#14B8A6]" />
             <h3 className="text-xs font-bold text-[#111827] dark:text-[#F0F4F8] uppercase tracking-wider">

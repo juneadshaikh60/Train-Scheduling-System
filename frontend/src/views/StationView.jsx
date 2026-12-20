@@ -130,7 +130,7 @@ export default function StationView({ trains, numberOfPlatforms, theme }) {
                   {mode === 'simulation' ? 'Simulation' : 'Wall Clock'}
                 </span>
               </div>
-              <div className="text-4xl md:text-5xl font-mono tabular-nums font-bold text-[#111827] dark:text-[#F0F4F8] tracking-tight flex items-baseline gap-2 mt-0.5">
+              <div className="text-3xl sm:text-4xl md:text-5xl font-mono tabular-nums font-bold text-[#111827] dark:text-[#F0F4F8] tracking-tight flex items-baseline gap-2 mt-0.5">
                 <span className="text-amber-600 dark:text-amber-400">{displayClock}</span>
                 <span className="text-xs font-sans text-[#525C6B] dark:text-[#8B949E] font-medium uppercase tracking-normal">
                   24H Track Time
@@ -237,7 +237,7 @@ export default function StationView({ trains, numberOfPlatforms, theme }) {
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
         {/* Left Tracks Column (3 spans) */}
         <div className="xl:col-span-3 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <div className="flex items-center gap-2">
               <Train className="w-4 h-4 text-[#0F766E] dark:text-[#14B8A6]" />
               <h3 className="text-xs font-bold text-[#111827] dark:text-[#F0F4F8] uppercase tracking-wider">
@@ -259,7 +259,7 @@ export default function StationView({ trains, numberOfPlatforms, theme }) {
                   key={pNum}
                   className="p-4 rounded-xl bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3A] shadow-sm relative overflow-hidden transition-colors"
                 >
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     {/* Platform Badge */}
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-lg bg-[#F6F7F9] dark:bg-[#0E1116] border border-[#E2E6EC] dark:border-[#262E3A] text-[#0F766E] dark:text-[#14B8A6] font-mono tabular-nums font-bold text-sm flex items-center justify-center">
@@ -292,7 +292,7 @@ export default function StationView({ trains, numberOfPlatforms, theme }) {
                   </div>
 
                   {/* Physical Rail Track Visualization */}
-                  <div className="h-20 railway-track rounded-lg flex items-center px-4 relative overflow-hidden">
+                  <div className="min-h-[5rem] py-2.5 railway-track rounded-lg flex items-center px-2.5 sm:px-4 relative overflow-hidden">
                     <AnimatePresence mode="wait">
                       {activeTrain ? (
                         <motion.div
@@ -301,7 +301,7 @@ export default function StationView({ trains, numberOfPlatforms, theme }) {
                           animate={{ x: 0, opacity: 1 }}
                           exit={{ x: 300, opacity: 0 }}
                           transition={{ type: 'spring', stiffness: 120, damping: 18 }}
-                          className="w-full max-w-lg bg-white dark:bg-[#0E1116] border border-[#0F766E]/40 dark:border-[#14B8A6]/40 rounded-lg p-3 shadow-md flex items-center justify-between gap-4"
+                          className="w-full max-w-lg bg-white dark:bg-[#0E1116] border border-[#0F766E]/40 dark:border-[#14B8A6]/40 rounded-lg p-2.5 sm:p-3 shadow-md flex items-center justify-between gap-2.5 sm:gap-4"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="p-2 rounded-lg bg-[#0F766E]/10 dark:bg-[#14B8A6]/20 text-[#0F766E] dark:text-[#14B8A6] shrink-0">
