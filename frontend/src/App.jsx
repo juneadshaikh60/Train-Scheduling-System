@@ -13,7 +13,7 @@ import WaitingQueueView from './views/WaitingQueueView';
 import TimetableBoard from './views/TimetableBoard';
 import StatsView from './views/StatsView';
 
-const API_BASE = 'http://localhost:8080';
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/+$/, '');
 
 export default function App() {
   // Theme State ("dark" or "light") with localStorage persistence
